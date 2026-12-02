@@ -79,7 +79,8 @@ class MoveGroupDemo(Node):
         # The action client. move_group serves MoveGroup on /move_action.
         self.client = ActionClient(self, MoveGroup, 'move_action')
 
-        self.index = 0          # which step of SEQUENCE we're on
+        self.sequence = SEQUENCE  # the steps to run (scene_demo swaps in its own)
+        self.index = 0          # which step of the sequence we're on
         self.state = 'IDLE'     # IDLE -> RUNNING -> DONE or FAILED
         self.last_feedback = ''
 
@@ -102,16 +103,16 @@ class MoveGroupDemo(Node):
 
     # -------------------------------------------------------------- send goal
     def send_current_step(self):
-        if self.index >= len(SEQUENCE):
+        if self.index >= len(self.sequence):
             self.state = 'DONE'
             self.get_logger().info('Sequence complete')
             return
 
-        kind, group, target = SEQUENCE[self.index]
+        kind, group, target = self.sequence[self.index]
         try:
             constraints = self.build_constraints(kind, group, target)
         except (KeyError, TransformException) as err:
-            self.fail(f'Could not build goal for {SEQUENCE[self.index]}: {err!r}')
+            self.fail(f'Could not build goal for {self.sequence[self.index]}: {err!r}')
             return
 
         goal = make_move_group_goal(
@@ -121,7 +122,7 @@ class MoveGroupDemo(Node):
         )
 
         self.get_logger().info(
-            f'[{self.index + 1}/{len(SEQUENCE)}] {group}: {kind} {target}')
+            f'[{self.index + 1}/{len(self.sequence)}] {group}: {kind} {target}')
         self.last_feedback = ''
         future = self.client.send_goal_async(
             goal, feedback_callback=self.on_feedback)

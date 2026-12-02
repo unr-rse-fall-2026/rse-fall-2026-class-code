@@ -20,6 +20,7 @@ setup(
     entry_points={
         'console_scripts': [
             'move_group_demo = rse_manipulation.move_group_demo:main',
+            'scene_demo = rse_manipulation.scene_demo:main',
         ],
     },
 )
